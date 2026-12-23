@@ -1,0 +1,38 @@
+databases:
+  - name: edugate-db
+    databaseName: edugate
+    user: edugate
+    plan: free
+    region: frankfurt
+
+services:
+  - type: web
+    name: edugate
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: frankfurt
+    healthCheckPath: /up
+    envVars:
+      - { key: APP_NAME, value: EduGate }
+      - { key: APP_ENV, value: production }
+      - { key: APP_DEBUG, value: "false" }
+      - { key: APP_KEY, generateValue: true }
+      - { key: APP_LOCALE, value: ar }
+      - { key: APP_FALLBACK_LOCALE, value: ar }
+      - { key: LOG_CHANNEL, value: stderr }
+      - { key: LOG_LEVEL, value: info }
+      - { key: DB_CONNECTION, value: pgsql }
+      - { key: DB_HOST, fromDatabase: { name: edugate-db, property: host } }
+      - { key: DB_PORT, fromDatabase: { name: edugate-db, property: port } }
+      - { key: DB_DATABASE, fromDatabase: { name: edugate-db, property: database } }
+      - { key: DB_USERNAME, fromDatabase: { name: edugate-db, property: user } }
+      - { key: DB_PASSWORD, fromDatabase: { name: edugate-db, property: password } }
+      - { key: SESSION_DRIVER, value: database }
+      - { key: SESSION_SECURE_COOKIE, value: "true" }
+      - { key: CACHE_STORE, value: database }
+      - { key: QUEUE_CONNECTION, value: sync }
+      - { key: FILESYSTEM_DISK, value: public }
+      - { key: MAIL_MAILER, value: log }
+      # كلمة مرور الحسابات التجريبية: يطلبها Render منك عند الإنشاء
+      - { key: SEED_PASSWORD, sync: false }

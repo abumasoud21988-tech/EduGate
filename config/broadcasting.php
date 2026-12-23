@@ -1,0 +1,62 @@
+<?php
+
+/*
+ * التطبيق العملي 5 — إعداد قناة البث (Broadcasting):
+ * الافتراضي log: لا بث لحظياً، وإشعارات الجرس تعمل عند تحديث الصفحة.
+ * هذا هو الوضع الآمن على الاستضافة المشتركة (InfinityFree) التي لا
+ * تشغّل خادم WebSocket دائماً.
+ *
+ * لتفعيل اللحظي محلياً أو على استضافة تدعمه:
+ *   BROADCAST_CONNECTION=reverb
+ *   REVERB_APP_ID / REVERB_APP_KEY / REVERB_APP_SECRET
+ *   REVERB_HOST / REVERB_PORT / REVERB_SCHEME
+ * ثم تشغيل: php artisan reverb:start
+ */
+
+return [
+
+    'default' => env('BROADCAST_CONNECTION', 'log'),
+
+    'connections' => [
+
+        'reverb' => [
+            'driver' => 'reverb',
+            'key' => env('REVERB_APP_KEY'),
+            'secret' => env('REVERB_APP_SECRET'),
+            'app_id' => env('REVERB_APP_ID'),
+            'options' => [
+                'host' => env('REVERB_HOST'),
+                'port' => env('REVERB_PORT', 443),
+                'scheme' => env('REVERB_SCHEME', 'https'),
+                'useTLS' => env('REVERB_SCHEME', 'https') === 'https',
+            ],
+            'client_options' => [],
+        ],
+
+        'pusher' => [
+            'driver' => 'pusher',
+            'key' => env('PUSHER_APP_KEY'),
+            'secret' => env('PUSHER_APP_SECRET'),
+            'app_id' => env('PUSHER_APP_ID'),
+            'options' => [
+                'cluster' => env('PUSHER_APP_CLUSTER'),
+                'host' => env('PUSHER_HOST') ?: 'api-'.env('PUSHER_APP_CLUSTER', 'mt1').'.pusher.com',
+                'port' => env('PUSHER_PORT', 443),
+                'scheme' => env('PUSHER_SCHEME', 'https'),
+                'encrypted' => true,
+                'useTLS' => env('PUSHER_SCHEME', 'https') === 'https',
+            ],
+            'client_options' => [],
+        ],
+
+        'log' => [
+            'driver' => 'log',
+        ],
+
+        'null' => [
+            'driver' => 'null',
+        ],
+
+    ],
+
+];

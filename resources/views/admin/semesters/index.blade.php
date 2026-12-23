@@ -1,0 +1,11 @@
+@extends('layouts.app')
+@section('title', 'الفصول الدراسية')
+@section('content')
+<div class="flex flex-wrap justify-between items-center gap-3 mb-6"><div><h2 class="text-lg font-extrabold dark:text-white">الفصول الدراسية</h2><p class="text-xs text-slate-400 mt-1">إدارة الفصول الدراسية — فصل واحد نشط في كل وقت</p></div><a class="btn btn-primary" href="{{ route('admin.semesters.create') }}"><i data-lucide="plus" class="w-4 h-4"></i> إضافة فصل دراسي</a></div>
+<form method="GET" action="{{ route('admin.semesters.index') }}" class="card p-4 mb-5 flex flex-wrap items-end gap-3">
+  <div><label>السنة الدراسية</label><select name="year" class="field" onchange="this.form.submit()"><option value="">— كل السنوات —</option>@foreach($years as $y)<option value="{{ $y->id }}" {{ (int)$selectedYear===$y->id?'selected':'' }}>{{ $y->name }}</option>@endforeach</select></div>
+</form>
+<div class="card table-wrap"><table><thead><tr><th>الفصل الدراسي</th><th>السنة الدراسية</th><th>من</th><th>إلى</th><th>الشعب</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+<tbody>@foreach($semesters as $s)<tr><td class="font-bold text-slate-700 dark:text-slate-200">{{ $s->name }}</td><td>{{ $s->academicYear->name ?? '—' }}</td><td>{{ $s->start_date?->format('Y-m-d') }}</td><td>{{ $s->end_date?->format('Y-m-d') }}</td><td>{{ $s->course_sections_count }}</td><td><span class="tag {{ $s->status==='active' ? 'bg-tealx-50 dark:bg-tealx-950 text-tealx-700 dark:text-tealx-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' }}">{{ $s->status_label }}</span></td><td><div class="flex flex-wrap gap-2">@if($s->status!=='active')<form method="POST" action="{{ route('admin.semesters.activate', $s) }}" class="inline-flex">@csrf<button class="btn btn-sm btn-light">تفعيل</button></form>@endif<a class="btn btn-sm btn-light" href="{{ route('admin.semesters.edit', $s) }}">تعديل</a> <form method="POST" action="{{ route('admin.semesters.destroy', $s) }}" class="inline-flex" onsubmit="return confirm('حذف الفصل الدراسي؟')">@csrf @method('DELETE')<button class="btn btn-sm btn-danger">حذف</button></form></div></td></tr>@endforeach</tbody></table></div>
+<div class="mt-4">{{ $semesters->links() }}</div>
+@endsection
